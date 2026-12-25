@@ -111,3 +111,23 @@ def test_valid_read_queries_pass_through():
         "MATCH (m:Method) RETURN count(DISTINCT m) AS c LIMIT 1",
     ]:
         assert validate(query)
+
+
+@pytest.mark.parametrize(
+    "query",
+    [
+        "MATCH (m:Method) WHERE toLower(m.name) CONTAINS 'f' RETURN m.name LIMIT 5",
+        "MATCH (m:Method) WHERE m.aliases contains \"ab\" RETURN m.name LIMIT 5",
+        "MATCH (m:Method) WHERE m.name CONTAINS '' RETURN m.name LIMIT 5",
+    ],
+)
+def test_one_or_two_char_contains_is_rejected(query):
+    # "Which datasets does F evaluate on?" -> CONTAINS 'f' matched every method
+    # with an "f" in its name and returned their datasets as F's.
+    with pytest.raises(UnsafeCypherError, match="too short"):
+        validate(query)
+
+
+def test_short_exact_match_and_three_char_contains_are_allowed():
+    validate("MATCH (m:Method) WHERE toLower(m.name) = 'f' RETURN m.name LIMIT 5")
+    validate("MATCH (m:Method) WHERE m.aliases CONTAINS 'dpr' RETURN m.name LIMIT 5")

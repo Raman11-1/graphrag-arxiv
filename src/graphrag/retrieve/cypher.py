@@ -40,6 +40,7 @@ FORBIDDEN = frozenset(
 _TOKEN = re.compile(r"[A-Za-z_][A-Za-z_0-9]*")
 _STRING_LITERAL = re.compile(r"'[^']*'|\"[^\"]*\"")
 _LIMIT = re.compile(r"\bLIMIT\s+\d+", re.IGNORECASE)
+_SHORT_CONTAINS = re.compile(r"\bCONTAINS\s*('[^']{0,2}'|\"[^\"]{0,2}\")", re.IGNORECASE)
 _ALLOWED_START = ("MATCH", "OPTIONAL", "WITH", "RETURN", "UNWIND")
 
 
@@ -82,6 +83,17 @@ def validate(cypher: str, *, row_limit: int | None = None) -> str:
             f"query must begin with one of {_ALLOWED_START}, got: {query[:60]!r}"
         )
 
+    # A substring match on one or two characters matches almost everything:
+    # "Which datasets does F evaluate on?" became CONTAINS 'f' and returned
+    # the datasets of every method with an "f" anywhere in its name.
+    short = _SHORT_CONTAINS.search(query)
+    if short:
+        raise UnsafeCypherError(
+            f"CONTAINS {short.group(0).split(None, 1)[1]} is too short to identify an "
+            f"entity and matches unrelated names. For a name of 1-2 characters use an "
+            f"exact comparison, e.g. toLower(m.name) = 'x'."
+        )
+
     if not _LIMIT.search(scrubbed):
         query = f"{query}\nLIMIT {row_limit}"
 
@@ -102,6 +114,8 @@ RULES
 - Aliases are stored in the `aliases` property as a comma-separated lowercase
   string. To find an entity by an acronym, check both:
     WHERE toLower(m.name) CONTAINS 'dpr' OR m.aliases CONTAINS 'dpr'
+- Never use CONTAINS with a string of 1-2 characters: it matches unrelated
+  names. For a very short name compare exactly: toLower(m.name) = 'f'
 - **When counting, always use count(DISTINCT x), never count(x).** Several
   passages can state the same fact, so counting rows over-counts entities.
 - Prefer returning names and values over whole nodes.
