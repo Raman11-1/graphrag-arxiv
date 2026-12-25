@@ -102,7 +102,7 @@ def index() -> FileResponse:
 
 @app.get("/health")
 def health() -> dict[str, str]:
-    return {"status": "ok", "backend": settings.llm_backend}
+    return {"status": "ok", "backend": settings.llm_backend, "model": settings.answer_model}
 
 
 @app.get("/stats")

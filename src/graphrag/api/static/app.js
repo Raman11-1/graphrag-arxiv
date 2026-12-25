@@ -58,6 +58,7 @@ async function loadStats() {
   try {
     const h = await getJSON("/health");
     $("m-backend").textContent = h.backend;
+    if (h.model) $("m-model").textContent = h.model;
   } catch { /* leave the placeholder */ }
 }
 
