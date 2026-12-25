@@ -24,11 +24,12 @@ class Settings(BaseSettings):
     )
 
     # --- backend ---------------------------------------------------------
-    llm_backend: str = "mistral"  # "mistral" | "anthropic"
+    llm_backend: str = "mistral"  # "mistral" | "gemini" | "anthropic"
 
     # Left optional so offline work (parsing, chunking, BM25, embeddings) runs
     # without any key. The backend raises a clear error only when actually used.
     mistral_api_key: str | None = None
+    gemini_api_key: str | None = None
     anthropic_api_key: str | None = None
 
     # --- per-stage models ------------------------------------------------

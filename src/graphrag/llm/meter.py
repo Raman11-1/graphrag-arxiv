@@ -33,6 +33,10 @@ PRICING: dict[str, tuple[float, float]] = {
     "mistral-large-latest": (0.0, 0.0),
     "mistral-medium-latest": (0.0, 0.0),
     "mistral-small-latest": (0.0, 0.0),
+    # --- Google Gemini (free AI Studio tier -> no charge, still counted) ---
+    "gemini-3.1-flash-lite": (0.0, 0.0),
+    "gemini-3.5-flash-lite": (0.0, 0.0),
+    "gemini-flash-lite-latest": (0.0, 0.0),
     # --- Anthropic (optional ablation backend), USD/MTok ---
     "claude-opus-5": (5.00, 25.00),
     "claude-sonnet-5": (2.00, 10.00),

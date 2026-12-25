@@ -33,6 +33,15 @@ def get_backend(name: str | None = None) -> LLMBackend:
             max_attempts=settings.llm_max_attempts,
         )
 
+    if name == "gemini":
+        from graphrag.llm.gemini_backend import GeminiBackend
+
+        return GeminiBackend(
+            api_key=settings.gemini_api_key or "",
+            rps=settings.llm_rps,
+            max_attempts=settings.llm_max_attempts,
+        )
+
     if name == "anthropic":
         try:
             from graphrag.llm.anthropic_backend import AnthropicBackend
@@ -48,4 +57,4 @@ def get_backend(name: str | None = None) -> LLMBackend:
             max_attempts=settings.llm_max_attempts,
         )
 
-    raise LLMError(f"Unknown LLM_BACKEND {name!r}. Expected 'mistral' or 'anthropic'.")
+    raise LLMError(f"Unknown LLM_BACKEND {name!r}. Expected 'mistral', 'gemini' or 'anthropic'.")

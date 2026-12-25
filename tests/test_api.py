@@ -22,7 +22,7 @@ def client():
 def test_health_reports_the_backend(client):
     body = client.get("/health").json()
     assert body["status"] == "ok"
-    assert body["backend"] in ("mistral", "anthropic")
+    assert body["backend"] in ("mistral", "gemini", "anthropic")
 
 
 def test_stats_reports_index_and_graph(client):

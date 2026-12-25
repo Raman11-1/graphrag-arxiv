@@ -1,7 +1,7 @@
 """Backend-agnostic LLM interface.
 
 Every stage of the pipeline talks to an ``LLMBackend``. Concrete backends live
-alongside this file (``mistral_backend.py``, ``anthropic_backend.py``). Nothing
+alongside this file (``mistral_backend.py``, ``gemini_backend.py``). Nothing
 outside ``graphrag.llm`` may import a provider SDK directly -- that is what
 keeps the backend swappable via one setting.
 """
