@@ -32,6 +32,10 @@ Rules:
 - Cite every factual claim with the source number in square brackets, like [2].
 - A sentence drawing on several sources cites each one: [1][3].
 - If the sources do not contain the answer, say so plainly. Do not guess.
+- If the question names a specific method, dataset, paper or other entity and
+  no source mentions it by that name, reply that the indexed papers contain no
+  information about it. Never answer about a different, similarly named or
+  merely related entity instead.
 - Be concise and specific. Prefer concrete names, datasets and numbers over \
 general description."""
 
@@ -42,6 +46,20 @@ general description."""
 # incomplete one -- in the benchmark it cost the multi-hop category, where
 # GraphRAG returned the right entities and was still marked down against a
 # prose reference. The facts are the graph's; the sentence around them is not.
+# Appended when the graph query came back empty and the sources are a text-
+# search fallback. Without it the answerer treats the nearest passages as if
+# they were about the asked-for entity: "Which datasets does F evaluate on?"
+# got a confident list assembled from unrelated methods.
+FALLBACK_RULES = """
+
+IMPORTANT: The knowledge graph found NO entity matching this question. The
+sources below come from a fallback text search and are only the closest
+passages; they may well be about something else.
+- If no source explicitly mentions the entity the question asks about, answer
+  only: "The indexed papers contain no information about <entity>." You may
+  add one sentence suggesting the user check the name or acronym.
+- Do not list, summarise or infer anything from unrelated sources."""
+
 GRAPH_CONTEXT_RULES = """
 
 The sources include structured facts retrieved from a knowledge graph.
@@ -96,6 +114,7 @@ def synthesize(
     model: str | None = None,
     mode: str = "vector",
     max_tokens: int = 1500,
+    graph_found_nothing: bool = False,
 ) -> Answer:
     """Produce a grounded answer from retrieved chunks."""
     if not hits:
@@ -109,6 +128,8 @@ def synthesize(
     # Structured sources need different writing guidance from prose passages.
     has_structured = any(h.source in ("graph", "global") for h in hits)
     system = SYSTEM + (GRAPH_CONTEXT_RULES if has_structured else "")
+    if graph_found_nothing:
+        system += FALLBACK_RULES
 
     response = backend.complete(
         system=system,

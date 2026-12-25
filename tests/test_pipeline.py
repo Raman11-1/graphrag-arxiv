@@ -49,7 +49,11 @@ def stubs(monkeypatch):
         calls["global"] += 1
         return list(state["global_hits"])
 
-    def fake_synthesize(question, hits, *, backend, model=None, mode="vector", max_tokens=1500):
+    def fake_synthesize(
+        question, hits, *, backend, model=None, mode="vector", max_tokens=1500,
+        graph_found_nothing=False,
+    ):
+        state["graph_found_nothing"] = graph_found_nothing
         return Answer(text=f"answer from {len(hits)} sources", citations=list(hits), mode=mode)
 
     monkeypatch.setattr(pipe, "search", fake_search)
@@ -116,6 +120,22 @@ def test_an_empty_graph_result_falls_back_to_passages(stubs):
     assert calls["search"] == 1
     assert result.fell_back is True
     assert result.answer.text != ""
+
+
+def test_an_empty_graph_result_tells_the_answerer_nothing_was_found(stubs):
+    # Otherwise it answers from unrelated passages as if they were about the
+    # entity asked for ("Which datasets does F evaluate on?").
+    _, state = stubs
+    state["graph_rows"] = []
+    pipe.ask("q", backend=object(), force_mode="graph")
+    assert state["graph_found_nothing"] is True
+
+
+def test_a_successful_graph_query_does_not_flag_not_found(stubs):
+    _, state = stubs
+    state["graph_rows"] = [{"dataset": "Natural Questions"}]
+    pipe.ask("q", backend=object(), force_mode="graph")
+    assert state["graph_found_nothing"] is False
 
 
 def test_missing_communities_fall_back_to_passages(stubs):

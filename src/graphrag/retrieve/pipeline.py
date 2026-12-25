@@ -120,7 +120,15 @@ def ask(
             log.info("falling_back_to_vector", reason="empty graph result")
         hits.extend(search(question, k=k))
 
-    answer = synthesize(question, hits, backend=backend, mode=mode)
+    answer = synthesize(
+        question,
+        hits,
+        backend=backend,
+        mode=mode,
+        # Graph mode with no rows: the passages are a guess, and the answerer
+        # must be told so or it will answer about whatever they describe.
+        graph_found_nothing=(mode == "graph" and not graph_rows),
+    )
     return QueryResult(
         question=question,
         answer=answer,
